@@ -19,9 +19,10 @@ import me.jxl.kiosk.plugins.CardRenderer;
 import me.jxl.kiosk.plugins.CardSurface;
 
 /**
- * One Doodle Board card: the canvas, a floating toolbar on one side and a floating note switcher in a corner.
+ * One Doodle Board card: the canvas, a line of round buttons along one side and the note switcher beside them or
+ * in a corner. The buttons take the dashboard's look: flat, with no panel behind them.
  *
- * <p>Everything is drawn here and every touch lands here: a touch on a panel presses a button, any other draws.
+ * <p>Everything is drawn here and every touch lands here: a touch on a button presses it, any other draws.
  * All callbacks arrive on the plugin's render thread, so only {@link #onNotesChanged} needs care.
  */
 final class BoardCard implements CardRenderer, Notes.Listener {
@@ -44,6 +45,11 @@ final class BoardCard implements CardRenderer, Notes.Listener {
     private static final int SIZE = 0, UNDO = 1, DELETE = 2, PREV = 3, NEXT = 4, ADD = 5, KEEP = 6, REALLY = 7, CYCLE = 8, PEN = 10;
     private static final int NONE = -1;
 
+    /** Tool sets, from all of them to none: each drops what the one before it kept. */
+    static final int EVERY_PEN = 0, ONE_PEN = 1, NO_WIDTH = 2, NO_BIN = 3, NO_TOOLS = 4;
+    /** Note switchers: arrows, the count and a new note; the arrows; the next note only; none. */
+    static final int COUNTED = 0, ARROWS = 1, NEXT_ONLY = 2, NO_SWITCHER = 3;
+
     private static final class Button {
         final int id;
         final RectF box;
@@ -58,7 +64,8 @@ final class BoardCard implements CardRenderer, Notes.Listener {
     private final RectF arc = new RectF();
 
     // Settings.
-    private String side = "left";
+    /** Where the tools go: a side, or "auto" for the side that costs the drawing least. */
+    private String side = "auto";
     private String theme = "auto";
     private boolean skinDark;
     private Integer background;
@@ -100,9 +107,10 @@ final class BoardCard implements CardRenderer, Notes.Listener {
     private boolean laidConfirm, laidPeek, laidSingle, laidLocked;
     private float unit;
     private final List<Button> buttons = new ArrayList<>();
-    private final List<RectF> separators = new ArrayList<>();
+    /** The strip the tools keep to themselves, and the note switcher when it floats over the canvas. */
     private RectF tools, switcher, question, countBox;
-    private float pageX, pageY, pageW, pageH;
+    private boolean floating;
+    private float pageX, pageY, pageW, pageH, middleX, middleY;
 
     // Finished strokes, drawn once and kept.
     private Bitmap picture;
@@ -135,7 +143,7 @@ final class BoardCard implements CardRenderer, Notes.Listener {
     private void read(Map<String, Object> args) {
         if (args == null) return;
         Object s = args.get("side");
-        side = "right".equals(s) || "top".equals(s) || "bottom".equals(s) ? (String) s : "left";
+        side = "left".equals(s) || "right".equals(s) || "top".equals(s) || "bottom".equals(s) ? (String) s : "auto";
         Object t = args.get("theme");
         theme = "light".equals(t) || "dark".equals(t) ? (String) t : "auto";
         skinDark = Boolean.TRUE.equals(args.get("dark")) || "true".equals(args.get("dark"));
@@ -276,6 +284,20 @@ final class BoardCard implements CardRenderer, Notes.Listener {
 
     // Layout.
 
+    /** The first of the lengths that fits in the room, or how many there are when none does. */
+    static int fit(float room, float... lengths) {
+        for (int i = 0; i < lengths.length; i++) if (lengths[i] <= room) return i;
+        return lengths.length;
+    }
+
+    /**
+     * Whether "auto" puts the tools beside the drawing. A card much wider than a note has room to spare at its
+     * sides, as long as it is tall enough for a pen, undo and the bin. Any other card has them along the bottom.
+     */
+    static boolean beside(float w, float h, float dp) {
+        return w >= h * PAGE_ASPECT * 1.2f && h >= (3 * 44 + 2 * 8 + 2 * 12) * dp;
+    }
+
     private void layout() {
         int w = surface.width(), h = surface.height();
         if (w == laidW && h == laidH && side.equals(laidSide) && confirming == laidConfirm && peek == laidPeek && single == laidSingle && locked == laidLocked) return;
@@ -288,104 +310,121 @@ final class BoardCard implements CardRenderer, Notes.Listener {
         laidSide = side;
         laidConfirm = confirming;
         buttons.clear();
-        separators.clear();
         tools = switcher = question = countBox = null;
+        floating = false;
         if (w <= 0 || h <= 0) return;
         float dp = surface.density();
-        pageW = Math.min(w, h * PAGE_ASPECT);
+        float left = 0, top = 0, right = w, bottom = h;
+        // Buttons keep the size a finger needs on every card. A smaller card has fewer of them.
+        unit = 44 * dp;
+
+        if (!peek) {
+            float margin = 12 * dp, gap = 8 * dp, cell = 36 * dp, count = 44 * dp, strip = unit + margin + 4 * dp;
+            String at = "auto".equals(side) ? (beside(w, h, dp) ? "left" : "bottom") : side;
+            boolean vertical = "left".equals(at) || "right".equals(at);
+            float along = (vertical ? h : w) - 2 * margin;
+            float[] toolLengths = {PENS_LIGHT.length * cell + 3 * gap + 3 * unit, 4 * unit + 3 * gap, 3 * unit + 2 * gap, 2 * unit + gap};
+            // A locked card flips through the notes and cannot add one.
+            float[] switcherLengths = {2 * unit + count + (locked ? 0 : gap + unit), 2 * unit + 4 * dp, unit};
+            int toolSet = NO_TOOLS, notesSet = NO_SWITCHER;
+            // Tools only where they leave the drawing some room.
+            boolean roomAcross = (vertical ? w : h) >= strip + margin + 48 * dp;
+            if (vertical || locked || single) {
+                if (!locked && roomAcross) toolSet = fit(along, toolLengths);
+                float room = w - 2 * margin - (vertical && toolSet < NO_TOOLS ? strip : 0);
+                if (!single && h >= unit + 2 * margin) notesSet = fit(room, switcherLengths);
+            } else if (roomAcross) {
+                // In one line with the tools: they give way together.
+                float join = 12 * dp;
+                toolSet = fit(along, toolLengths[0] + join + switcherLengths[0], toolLengths[1] + join + switcherLengths[0],
+                    toolLengths[2] + join + switcherLengths[1], toolLengths[3] + join + switcherLengths[2]);
+                notesSet = toolSet <= ONE_PEN ? COUNTED : toolSet == NO_WIDTH ? ARROWS : toolSet == NO_BIN ? NEXT_ONLY : NO_SWITCHER;
+            }
+
+            boolean hasTools = toolSet < NO_TOOLS;
+            float cross = "left".equals(at) || "top".equals(at) ? margin : (vertical ? w : h) - margin - unit;
+            if (hasTools) {
+                if ("left".equals(at)) { tools = new RectF(0, 0, strip, h); left = strip; }
+                else if ("right".equals(at)) { tools = new RectF(w - strip, 0, w, h); right = w - strip; }
+                else if ("top".equals(at)) { tools = new RectF(0, 0, w, strip); top = strip; }
+                else { tools = new RectF(0, h - strip, w, h); bottom = h - strip; }
+                float p = margin;
+                if (toolSet == EVERY_PEN) {
+                    for (int i = 0; i < PENS_LIGHT.length; i++) p = place(PEN + i, vertical, cross, p, cell);
+                    p += gap;
+                } else {
+                    p = place(CYCLE, vertical, cross, p, unit) + gap;
+                }
+                if (toolSet <= ONE_PEN) p = place(SIZE, vertical, cross, p, unit) + gap;
+                p = place(UNDO, vertical, cross, p, unit) + gap;
+                if (toolSet <= NO_WIDTH) place(DELETE, vertical, cross, p, unit);
+            }
+
+            if (notesSet < NO_SWITCHER) {
+                // At the end of the tools' line, or in a bottom corner they leave free.
+                floating = vertical || !hasTools;
+                float length = switcherLengths[notesSet];
+                float x = "right".equals(at) && hasTools ? margin : w - margin - length;
+                float y = floating ? h - margin - unit : cross;
+                float around = 4 * dp;
+                switcher = new RectF(x - around, y - around, x + length + around, y + unit + around);
+                if (notesSet != NEXT_ONLY) {
+                    buttons.add(new Button(PREV, new RectF(x, y, x + unit, y + unit)));
+                    x += unit + (notesSet == ARROWS ? 4 * dp : 0);
+                }
+                if (notesSet == COUNTED) {
+                    countBox = new RectF(x, y, x + count, y + unit);
+                    x += count;
+                }
+                buttons.add(new Button(NEXT, new RectF(x, y, x + unit, y + unit)));
+                x += unit + gap;
+                if (notesSet == COUNTED && !locked) buttons.add(new Button(ADD, new RectF(x, y, x + unit, y + unit)));
+            }
+        }
+
+        // The note takes what the tools leave, so nothing is drawn underneath them.
+        pageW = Math.min(right - left, (bottom - top) * PAGE_ASPECT);
         pageH = pageW / PAGE_ASPECT;
-        pageX = (w - pageW) / 2f;
-        pageY = (h - pageH) / 2f;
+        pageX = left + (right - left - pageW) / 2f;
+        pageY = top + (bottom - top - pageH) / 2f;
+        middleX = (left + right) / 2f;
+        middleY = (top + bottom) / 2f;
         if (peek) return;
 
-        boolean vertical = "left".equals(side) || "right".equals(side);
-        float margin = 10 * dp, pad = 5 * dp, gap = 9 * dp;
-        float along = (vertical ? h : w) - 2 * margin;
-        int pens = PENS_LIGHT.length;
-        // The whole toolbar if it fits, at a smaller size if it must; then one pen that cycles; then no tools.
-        boolean compact = false;
-        unit = Math.min(40 * dp, (along - 2 * pad - 2 * gap) / (pens + 3));
-        if (unit < 32 * dp) {
-            compact = true;
-            unit = Math.min(40 * dp, (along - 2 * pad) / 4);
-        }
-        boolean showTools = unit >= 28 * dp && !locked;
-        float thick = unit + 2 * pad;
-        if (showTools) {
-            float length = compact ? 4 * unit + 2 * pad : (pens + 3) * unit + 2 * gap + 2 * pad;
-            float start = ((vertical ? h : w) - length) / 2f;
-            float cross = "left".equals(side) || "top".equals(side) ? margin : (vertical ? w : h) - margin - thick;
-            tools = vertical ? new RectF(cross, start, cross + thick, start + length) : new RectF(start, cross, start + length, cross + thick);
-            float at = start + pad;
-            at = place(SIZE, vertical, cross + pad, at);
-            if (!compact) at = separate(vertical, cross + pad, at, gap);
-            if (compact) at = place(CYCLE, vertical, cross + pad, at);
-            else for (int i = 0; i < pens; i++) at = place(PEN + i, vertical, cross + pad, at);
-            if (!compact) at = separate(vertical, cross + pad, at, gap);
-            at = place(UNDO, vertical, cross + pad, at);
-            place(DELETE, vertical, cross + pad, at);
-        } else {
-            unit = 36 * dp;
-            thick = unit + 2 * pad;
-        }
-
-        // The note switcher keeps to a corner the toolbar leaves free.
-        float count = unit * 1.35f;
-        // A locked card flips through the notes and cannot add one.
-        float ends = locked ? 2 * unit : 3 * unit + gap;
-        float full = ends + count + 2 * pad, brief = ends + 2 * pad;
-        float room = w - 2 * margin - (showTools && vertical ? thick + margin : 0);
-        boolean roomDown = !showTools || vertical || h >= 2 * thick + 3 * margin;
-        boolean withCount = room >= full;
-        if (!single && roomDown && room >= brief && h >= thick + 2 * margin) {
-            float length = withCount ? full : brief;
-            float left = "right".equals(side) && showTools ? margin : w - margin - length;
-            float top = "bottom".equals(side) && showTools ? margin : h - margin - thick;
-            switcher = new RectF(left, top, left + length, top + thick);
-            float at = left + pad, y = top + pad;
-            buttons.add(new Button(PREV, new RectF(at, y, at + unit, y + unit)));
-            at += unit;
-            if (withCount) {
-                countBox = new RectF(at, y, at + count, y + unit);
-                at += count;
-            }
-            buttons.add(new Button(NEXT, new RectF(at, y, at + unit, y + unit)));
-            at += unit;
-            if (!locked) {
-                separators.add(new RectF(at + gap / 2, y + unit * 0.18f, at + gap / 2, y + unit * 0.82f));
-                at += gap;
-                buttons.add(new Button(ADD, new RectF(at, y, at + unit, y + unit)));
-            }
-        }
-
         if (confirming) {
-            paint.setTextSize(unit * 0.38f);
+            float margin = 12 * dp;
+            paint.setTextSize(unit * 0.36f);
             float label = paint.measureText(question()), keep = paint.measureText("Keep") + unit * 0.8f, really = paint.measureText(verb()) + unit * 0.8f;
             float inner = 8 * dp;
             float length = 2 * inner + keep + inner + really;
             boolean withLabel = length + label + 2 * inner <= w - 2 * margin;
             if (withLabel) length += label + 2 * inner;
-            float left = (w - length) / 2f, top = (h - unit - 2 * inner) / 2f;
-            question = new RectF(left, top, left + length, top + unit + 2 * inner);
-            float at = left + inner + (withLabel ? label + 2 * inner : 0);
-            buttons.add(new Button(KEEP, new RectF(at, top + inner, at + keep, top + inner + unit)));
+            float x = (w - length) / 2f, y = (h - unit - 2 * inner) / 2f;
+            question = new RectF(x, y, x + length, y + unit + 2 * inner);
+            float at = x + inner + (withLabel ? label + 2 * inner : 0);
+            buttons.add(new Button(KEEP, new RectF(at, y + inner, at + keep, y + inner + unit)));
             at += keep + inner;
-            buttons.add(new Button(REALLY, new RectF(at, top + inner, at + really, top + inner + unit)));
+            buttons.add(new Button(REALLY, new RectF(at, y + inner, at + really, y + inner + unit)));
         }
     }
 
     private String question() { return single ? "Clear the board?" : "Delete this note?"; }
     private String verb() { return single ? "Clear" : "Delete"; }
 
-    private float place(int id, boolean vertical, float cross, float at) {
-        buttons.add(new Button(id, vertical ? new RectF(cross, at, cross + unit, at + unit) : new RectF(at, cross, at + unit, cross + unit)));
-        return at + unit;
+    /** Adds a button a unit across the line and a length along it, and returns where the next one starts. */
+    private float place(int id, boolean vertical, float cross, float at, float length) {
+        buttons.add(new Button(id, vertical ? new RectF(cross, at, cross + unit, at + length) : new RectF(at, cross, at + length, cross + unit)));
+        return at + length;
     }
 
-    private float separate(boolean vertical, float cross, float at, float gap) {
-        float a = cross + unit * 0.18f, b = cross + unit * 0.82f, m = at + gap / 2;
-        separators.add(vertical ? new RectF(a, m, b, m) : new RectF(m, a, m, b));
-        return at + gap;
+    /** One color with a share of another laid over it. */
+    static int mix(int under, int over, float share) {
+        int mixed = 0xFF000000;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int a = under >> shift & 255, b = over >> shift & 255;
+            mixed |= Math.round(a + (b - a) * share) << shift;
+        }
+        return mixed;
     }
 
     // Drawing.
@@ -406,7 +445,8 @@ final class BoardCard implements CardRenderer, Notes.Listener {
         boolean dark = dark();
         int[] pens = dark ? PENS_DARK : PENS_LIGHT;
         int text = pens[0];
-        canvas.drawColor(background != null ? background : dark ? 0xFF15151A : 0xFFFFFFFF);
+        int ground = background != null ? background : dark ? 0xFF15151A : 0xFFFFFFFF;
+        canvas.drawColor(ground);
 
         String id = note();
         long revision = notes.revision(id);
@@ -456,42 +496,44 @@ final class BoardCard implements CardRenderer, Notes.Listener {
             paint.setColor(dark ? 0x66FFFFFF : 0x661C1C28);
             paint.setTextSize(15 * dp);
             paint.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText("Draw with a finger", w / 2f, h / 2f + 5 * dp, paint);
+            canvas.drawText("Draw with a finger", middleX, middleY + 5 * dp, paint);
         }
 
-        if (tools != null) panel(canvas, tools, dark, dp);
-        if (switcher != null) panel(canvas, switcher, dark, dp);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1, dp));
-        paint.setColor(dark ? 0x1FFFFFFF : 0x1F14141E);
-        for (RectF line : separators) canvas.drawLine(line.left, line.top, line.right, line.bottom, paint);
+        // The dashboard's own look: flat round buttons a shade off the canvas, and its blue for what is chosen.
+        int box = mix(ground, text, dark ? 0.14f : 0.07f), down = mix(ground, text, dark ? 0.26f : 0.16f);
+        int accent = dark ? 0xFF8AB4F8 : 0xFF2F6FE0;
+        // A line from a card of another shape can reach past the note. It stops at the tools.
+        if (tools != null) fill(canvas, tools, ground, 0);
+        if (switcher != null && floating) fill(canvas, switcher, ground, (switcher.bottom - switcher.top) / 2);
         if (countBox != null) {
             List<String> ids = notes.ids();
             label(canvas, (ids.indexOf(id) + 1) + " / " + ids.size(), countBox, text, unit * 0.36f);
         }
         if (confirming && question != null) {
-            panel(canvas, question, dark, dp);
+            panel(canvas, question, dark ? mix(ground, text, 0.1f) : ground, mix(ground, text, 0.16f), dp);
             Button keep = null, really = null;
             for (Button button : buttons) {
                 if (button.id == KEEP) keep = button;
                 if (button.id == REALLY) really = button;
             }
             if (keep != null && really != null) {
-                float size = unit * 0.38f;
+                float size = unit * 0.36f;
                 if (keep.box.left - question.left > 20 * dp) {
                     arc.set(question.left, question.top, keep.box.left, question.bottom);
                     label(canvas, question(), arc, text, size);
                 }
-                fill(canvas, keep.box, dark ? 0x24FFFFFF : 0x1414141E, unit / 2);
+                fill(canvas, keep.box, pressed == KEEP ? down : mix(ground, text, dark ? 0.2f : 0.1f), unit / 2);
                 label(canvas, "Keep", keep.box, text, size);
                 fill(canvas, really.box, pressed == REALLY ? 0xFFA82A22 : 0xFFC8342B, unit / 2);
                 label(canvas, verb(), really.box, 0xFFFFFFFF, size);
             }
         }
         for (Button button : buttons) {
-            if (button.id == KEEP || button.id == REALLY) continue;
-            if (button.id == pressed) fill(canvas, button.box, dark ? 0x24FFFFFF : 0x1414141E, 8 * dp);
-            icon(canvas, button, pens, text, dark);
+            int which = button.id;
+            if (which == KEEP || which == REALLY) continue;
+            if (which == CYCLE) fill(canvas, button.box, mix(ground, accent, (dark ? 0.3f : 0.18f) + (which == pressed ? 0.14f : 0)), unit / 2);
+            else if (which < PEN) fill(canvas, button.box, which == pressed ? down : box, unit / 2);
+            icon(canvas, button, pens, text, accent);
         }
     }
 
@@ -594,16 +636,12 @@ final class BoardCard implements CardRenderer, Notes.Listener {
         canvas.drawPath(path, ink);
     }
 
-    private void panel(Canvas canvas, RectF box, boolean dark, float dp) {
-        float radius = 12 * dp;
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(dark ? 0xFF25252D : 0xFFFFFFFF);
-        paint.setShadowLayer(10 * dp, 0, 3 * dp, dark ? 0x59000000 : 0x2414141E);
-        canvas.drawRoundRect(box, radius, radius, paint);
-        paint.clearShadowLayer();
+    private void panel(Canvas canvas, RectF box, int color, int edge, float dp) {
+        float radius = 20 * dp;
+        fill(canvas, box, color, radius);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1, dp));
-        paint.setColor(dark ? 0x1AFFFFFF : 0x1A14141E);
+        paint.setColor(edge);
         canvas.drawRoundRect(box, radius, radius, paint);
     }
 
@@ -622,27 +660,27 @@ final class BoardCard implements CardRenderer, Notes.Listener {
     }
 
     /** Icons are drawn on a 34-unit button and scaled to the button's size. */
-    private void icon(Canvas canvas, Button button, int[] pens, int color, boolean dark) {
+    private void icon(Canvas canvas, Button button, int[] pens, int color, int accent) {
         float cx = button.box.centerX(), cy = button.box.centerY(), s = unit / 34f;
         int id = button.id;
         if (id == SIZE) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(pens[pen]);
-            canvas.drawCircle(cx, cy, new float[] {2.5f, 5f, 8f}[width] * s, paint);
+            paint.setColor(color);
+            canvas.drawCircle(cx, cy, new float[] {2f, 3.6f, 5.6f}[width] * s, paint);
             return;
         }
         if (id == CYCLE || (id >= PEN && id < PEN + pens.length)) {
             int which = id == CYCLE ? pen : id - PEN;
-            boolean chosen = id == CYCLE || which == pen;
+            boolean chosen = id != CYCLE && which == pen;
             if (chosen) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(2 * s);
-                paint.setColor(pens[which]);
+                paint.setColor(accent);
                 canvas.drawCircle(cx, cy, 12 * s, paint);
             }
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(pens[which]);
-            canvas.drawCircle(cx, cy, (chosen ? 8 : 9) * s, paint);
+            canvas.drawCircle(cx, cy, (chosen ? 8.5f : id == CYCLE ? 9.3f : 10) * s, paint);
             return;
         }
         boolean dim = (id == ADD && notes.full()) || (id == UNDO && notes.strokes(note()).isEmpty());

@@ -2,7 +2,7 @@
 """Draw the cards on this computer, without a kiosk, and write the README's pictures to docs/.
 
 The card is drawn by its own code, BoardCard, onto a stand-in for Android's drawing classes under tools/preview.
-It needs a JDK and nothing else. Fonts and shadows differ a little from a kiosk's. What the peek's template
+It needs a JDK and nothing else. Fonts differ a little from a kiosk's. What the peek's template
 writes over it, how long ago it was drawn on, is added by the preview where the template puts it.
 
     python3 tools/preview.py            # the README's pictures, into docs/
@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-README = {'light-left.png': 'board-light.png', 'dark-bottom.png': 'board-dark.png', 'peek.png': 'peek.png', 'locked.png': 'board-locked.png'}
+README = {'light-auto.png': 'board-light.png', 'dark-left.png': 'board-dark.png', 'peek.png': 'peek.png', 'locked.png': 'board-locked.png', 'small.png': 'board-small.png'}
 java_home = os.environ.get('JAVA_HOME')
 def tool(name):
     return str(Path(java_home) / 'bin' / name) if java_home else name

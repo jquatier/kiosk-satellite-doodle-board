@@ -4,7 +4,7 @@
 
 The whiteboard on the fridge, on your wall tablet. A card for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) native dashboards that anyone in the house can draw on with a finger: a note for whoever gets home next, a drawing from the kids, a score to settle.
 
-<p align="center"><img src="docs/board-light.png" alt="The Doodle Board card: a white canvas with a child's drawing of a house, a sun and grass, a floating toolbar of pen colors on the left and a note switcher in the corner" width="640"></p>
+<p align="center"><img src="docs/board-light.png" alt="The Doodle Board card: a white canvas with a child's drawing of a house, a sun and grass, a row of round buttons along the bottom for the pen colors, line width, undo and delete, and the note switcher at the end of the row" width="640"></p>
 
 No accounts, no typing and nothing to set up. Walk up, pick a color and draw.
 
@@ -26,11 +26,11 @@ Each of these can be its own note. The arrows flip between them, so a shopping l
 - **Undo** takes off the last line
 - **Delete asks first**, so a stray tap does not lose a drawing
 - **Light and dark.** The canvas follows the dashboard, or takes a background color of your own
-- **Tools on any side.** The toolbar floats on the left, right, top or bottom of the card
+- **Tools on any side.** The buttons sit along the bottom, top, left or right of the card. Left on Automatic, the card picks the side that leaves the drawing the most room
 - **Any size.** Make the card as large or as small as you like. A note keeps its shape on every card
 - **Notes stay on the tablet.** Nothing leaves the kiosk
 
-<p align="center"><img src="docs/board-dark.png" alt="The same drawing on a dark dashboard, with the toolbar along the bottom and the note switcher in the top corner. The black lines have turned white" width="640"></p>
+<p align="center"><img src="docs/board-dark.png" alt="The same drawing on a dark dashboard, with the tools down the left side and the note switcher in the bottom corner. The black lines have turned white" width="640"></p>
 
 The first pen is the ink color: black on a light canvas and white on a dark one. A note written in it stays readable when the dashboard changes from day to night.
 
@@ -38,7 +38,19 @@ The first pen is the ink color: black on a light canvas and white on a dark one.
 
 ### Doodle Board
 
-The board itself. Put it on a dashboard at whatever size suits the wall. On a small card the toolbar shrinks to one pen that changes color with each tap, and on a very small one the tools give way to the drawing.
+The board itself. Put it on a dashboard at whatever size suits the wall. The buttons stay finger-sized on every card. A smaller card has fewer of them:
+
+| Card | Tools | Notes |
+| --- | --- | --- |
+| Large | Six colors, line width, undo, delete | Arrows, the count and a new note |
+| Medium | One pen that changes color with each tap, line width, undo, delete | Arrows, the count and a new note |
+| Small | Pen, undo, delete | Arrows |
+| Smaller still | Pen, undo | Next note |
+| Very small | The drawing only | None |
+
+<p align="center"><img src="docs/board-small.png" alt="A small Doodle Board card: the same drawing above one pen button, undo, delete and two arrows" width="320"></p>
+
+The tools have a strip of their own, so nothing is drawn underneath them.
 
 ### Doodle Board Peek
 
@@ -58,11 +70,13 @@ Every setting is on the card, under the card's name in the dashboard editor.
 
 | Setting | Choices | Default |
 | --- | --- | --- |
-| Toolbar side | Left, Right, Top, Bottom | Left |
+| Toolbar side | Automatic, Left, Right, Top, Bottom | Automatic |
 | Light or dark | Follow the dashboard, Light, Dark | Follow the dashboard |
 | Background color | Any color | White on light, near black on dark |
 | One note only | On, off | Off |
 | Lock: show notes, no drawing | On, off | Off |
+
+**Automatic** puts the tools along the bottom, or down the left of a card that is much wider than it is tall.
 
 With a background color and **Follow the dashboard**, the tools and the ink go light or dark to suit the color.
 
@@ -83,14 +97,15 @@ The last row applies to the board in the popup. The time is written in the dashb
 - **A drawing that stays up.** Turn on **Lock** to show the notes without the tools. Nothing can be drawn over or deleted from that card. Unlock it in the card's settings to change the picture.
 - **A board in the hallway, a peek in the kitchen.** Put the full board on one dashboard page and a peek on another page of the same tablet. The peek replays whatever is new.
 - **Match the room.** A background color turns the card into a yellow sticky note, a chalkboard or the color of the wall behind the tablet.
-- **Left-handed household.** Move the toolbar to the right, so a hand does not cover the drawing.
+- **Left-handed household.** Set the toolbar side to Right, so a hand does not cover the drawing.
 
-<p align="center"><img src="docs/board-locked.png" alt="A locked card on a dark dashboard: the drawing with no toolbar, and only the arrows to flip between notes" width="480"></p>
+<p align="center"><img src="docs/board-locked.png" alt="A locked card on a dark dashboard: the drawing with no tools, and only the arrows to flip between notes" width="480"></p>
 
 ## Good to know
 
 - **Notes live on that tablet.** Every Doodle Board card on a kiosk shows the same notes, and each kiosk has its own. A note drawn in the kitchen does not appear on the tablet upstairs.
 - **There is no phone view.** The notes are not in Home Assistant and cannot be seen from the Home Assistant app.
+- **A new note needs room.** The plus shows on medium and large cards. A small card flips between the notes there are.
 - **One finger at a time.** The card follows a single touch, so two people cannot draw at once.
 - **Deleting is final.** Undo takes back lines, not a deleted note.
 - **Uninstalling deletes the notes.** So does **Clear** under **Storage** on the plugin's page in Kiosk Satellite. Updating the plugin keeps them.
@@ -145,7 +160,7 @@ python3 tools/build.py      # dist/doodle-board-<version>.zip
 python3 tools/preview.py    # the pictures in docs/, drawn without a kiosk
 ```
 
-`tools/preview.py` draws the card with its own code onto a stand-in for Android's drawing classes, so a change to the layout can be looked at before it reaches a tablet. Fonts and shadows differ a little from a kiosk's.
+`tools/preview.py` draws the card with its own code onto a stand-in for Android's drawing classes, so a change to the layout can be looked at before it reaches a tablet. Fonts differ a little from a kiosk's.
 
 Publishing a GitHub release builds the ZIP and attaches it, with the version taken from the tag.
 

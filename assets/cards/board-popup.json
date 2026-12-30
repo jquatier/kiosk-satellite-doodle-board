@@ -4,7 +4,7 @@
   "touch": true,
   "height": "=config.popup_height ?? 440",
   "args": {
-    "side": "=config.toolbar ?? 'left'",
+    "side": "=config.toolbar ?? 'auto'",
     "theme": "=config.theme ?? 'auto'",
     "background": "=config.background ?? ''",
     "dark": "=skin.dark",

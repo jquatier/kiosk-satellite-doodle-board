@@ -58,16 +58,21 @@ public class Preview {
     }
     public static void main(String[] a) throws Exception {
         String o = a[0];
-        shot(o + "/light-left.png", 1280, 800, 2f, "left", "auto", "", false, 1);
-        shot(o + "/dark-bottom.png", 1280, 800, 2f, "bottom", "auto", "", true, 0);
+        shot(o + "/light-auto.png", 1280, 800, 2f, "auto", "auto", "", false, 1);
+        shot(o + "/dark-left.png", 1280, 800, 2f, "left", "auto", "", true, 0);
         shot(o + "/confirm-right.png", 1280, 800, 2f, "right", "auto", "#FFF3D6", true, 2);
-        shot(o + "/small.png", 520, 360, 2f, "left", "auto", "", false, 0);
-        shot(o + "/tiny.png", 300, 200, 2f, "top", "dark", "", false, 3);
+        shot(o + "/top.png", 1280, 800, 2f, "top", "auto", "", false, 1);
+        shot(o + "/medium.png", 960, 680, 2f, "auto", "auto", "", false, 1);
+        shot(o + "/small.png", 640, 480, 2f, "auto", "auto", "", false, 1);
+        shot(o + "/tiny.png", 400, 320, 2f, "auto", "auto", "", true, 1);
+        shot(o + "/mini.png", 300, 220, 2f, "auto", "auto", "", false, 0);
+        shot(o + "/wide.png", 1280, 400, 2f, "auto", "auto", "", false, 1);
+        shot(o + "/tall.png", 560, 928, 2f, "auto", "auto", "", false, 1);
+        shot(o + "/tall-left.png", 560, 928, 2f, "left", "auto", "", false, 1);
         shot(o + "/peek.png", 360, 240, 2f, "left", "auto", "", false, 4);
         shot(o + "/peek-replay.png", 360, 240, 2f, "left", "auto", "", false, 5);
         shot(o + "/peek-dark.png", 360, 240, 2f, "left", "auto", "", true, 6);
-        shot(o + "/single-clear.png", 1280, 800, 2f, "left", "auto", "", false, 7);
-        shot(o + "/locked.png", 1280, 800, 2f, "left", "auto", "", true, 8);
-        shot(o + "/tall.png", 500, 900, 2f, "top", "auto", "", false, 0);
+        shot(o + "/single-clear.png", 1280, 800, 2f, "auto", "auto", "", false, 7);
+        shot(o + "/locked.png", 1280, 800, 2f, "auto", "auto", "", true, 8);
     }
 }

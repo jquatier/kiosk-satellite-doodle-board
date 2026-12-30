@@ -7,7 +7,7 @@
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.18",
   "entryClass": "io.github.jquatier.doodleboard.DoodleBoard",
-  "description": "A whiteboard card for native dashboards. Draw notes and doodles with a finger in six colors and three line widths, keep several notes and flip between them. The tools float on any side of the card, and the canvas follows a light or dark dashboard or takes a color of your own. A second, small card shows the latest doodle and draws a new one again until it is seen, and opens the board in a popup. Notes are kept on the kiosk.",
+  "description": "A whiteboard card for native dashboards. Draw notes and doodles with a finger in six colors and three line widths, keep several notes and flip between them. The tools sit along any side of the card and thin out on a small one, and the canvas follows a light or dark dashboard or takes a color of your own. A second, small card shows the latest doodle and draws a new one again until it is seen, and opens the board in a popup. Notes are kept on the kiosk.",
   "author": "jquatier",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -34,8 +34,12 @@
             "key": "toolbar",
             "type": "select",
             "name": "Toolbar side",
-            "default": "left",
+            "default": "auto",
             "options": [
+              {
+                "value": "auto",
+                "label": "Automatic"
+              },
               {
                 "value": "left",
                 "label": "Left"
@@ -166,8 +170,12 @@
             "key": "toolbar",
             "type": "select",
             "name": "Toolbar side (in the popup)",
-            "default": "left",
+            "default": "auto",
             "options": [
+              {
+                "value": "auto",
+                "label": "Automatic"
+              },
               {
                 "value": "left",
                 "label": "Left"
