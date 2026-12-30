@@ -105,12 +105,23 @@ It needs nothing from Home Assistant: no integration, no helper and no entity.
 
 ## Installation
 
-1. Download `doodle-board-<version>.zip` from the [latest release](https://github.com/jquatier/kiosk-satellite-doodle-board/releases/latest).
-2. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
-3. Open **Developer Tools > Install from ZIP**, pick the file and choose **Trust and install**.
-4. Turn **Doodle Board** on.
+### Community Plugins (Recommended)
 
-Then edit a native dashboard, choose **Add card** and pick **Doodle Board** or **Doodle Board Peek** under Information.
+Doodle Board is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
+
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=jquatier/kiosk-satellite-doodle-board)
+
+Or search for `Doodle Board` in **Settings > Plugin Manager > Browse plugins** in Kiosk Satellite.
+
+### Manual
+
+1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
+2. Choose **Add plugin**, paste `https://github.com/jquatier/kiosk-satellite-doodle-board` and choose **Preview**.
+3. Review the plugin and choose **Trust and install**.
+
+### After installing
+
+Turn **Doodle Board** on in Plugin Manager. Then edit a native dashboard, choose **Add card** and pick **Doodle Board** or **Doodle Board Peek** under Information.
 
 ## Where it sends data
 
