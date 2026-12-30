@@ -8,7 +8,7 @@ The whiteboard on the fridge, on your wall tablet. A card for [Kiosk Satellite](
 
 No accounts, no typing and nothing to set up. Walk up, pick a color and draw.
 
-## What a household does with it
+## Ways to use it
 
 - **Leave a note on the way out.** "Back at 6", "Dog has been fed", "Dinner is in the oven".
 - **Let the kids draw.** Their picture stays on the wall until someone makes room for the next one.
