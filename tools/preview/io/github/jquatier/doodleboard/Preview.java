@@ -18,6 +18,37 @@ public class Preview {
         c.onTouch(s, 2, p[p.length - 2] * s.w, p[p.length - 1] * s.h);
     }
     static void tap(BoardCard c, Fake s, float x, float y) { c.onTouch(s, 0, x, y); c.onTouch(s, 2, x, y); }
+    /** A handwritten "Back at 6" and a smiley, as a note someone left on the way out. */
+    static void note(Notes notes, String id) {
+        float[][][] letters = {
+            {{0,0, 0.02f,1}, {0,0.02f, 0.45f,0.02f, 0.6f,0.22f, 0.45f,0.45f, 0.02f,0.5f, 0.5f,0.55f, 0.68f,0.76f, 0.5f,0.98f, 0.02f,1}},                       // B
+            {{0.6f,0.5f, 0.35f,0.42f, 0.08f,0.6f, 0.05f,0.85f, 0.25f,1, 0.5f,0.9f, 0.6f,0.6f, 0.6f,0.45f, 0.62f,0.9f, 0.78f,1}},                                 // a
+            {{0.6f,0.52f, 0.35f,0.42f, 0.08f,0.62f, 0.08f,0.86f, 0.3f,1, 0.62f,0.9f}},                                                                           // c
+            {{0.05f,0, 0.07f,1}, {0.55f,0.45f, 0.08f,0.75f, 0.62f,1}},                                                                                           // k
+            {{0.3f,0.1f, 0.3f,0.85f, 0.45f,1, 0.62f,0.94f}, {0.04f,0.45f, 0.6f,0.43f}},                                                                          // t
+            {{0.6f,0.05f, 0.3f,0.2f, 0.1f,0.55f, 0.1f,0.85f, 0.3f,1, 0.55f,0.9f, 0.6f,0.7f, 0.45f,0.55f, 0.2f,0.6f, 0.1f,0.75f}},                                // 6
+        };
+        int[] text = {0, 1, 2, 3, -1, 1, 4, -1, 5};
+        float[] wide = {0.7f, 0.8f, 0.7f, 0.7f, 0.7f, 0.75f};
+        float tall = 0.15f, unit = tall / 1.6f, x = 0.15f, base = 0.4f;
+        for (int n = 0; n < text.length; n++) {
+            if (text[n] < 0) { x += 0.05f; continue; }
+            float lift = (n % 3 - 1) * 0.008f;   // no two letters sit quite level
+            for (float[] line : letters[text[n]]) {
+                float[] p = new float[line.length];
+                for (int i = 0; i < line.length; i += 2) { p[i] = x + line[i] * unit + (1 - line[i + 1]) * 0.012f; p[i + 1] = base - tall + line[i + 1] * tall + lift; }
+                notes.draw(id, 0, 1, p);
+            }
+            x += wide[text[n]] * unit + 0.024f;
+        }
+        notes.draw(id, 1, 0, new float[] {0.16f,0.46f, 0.33f,0.447f, 0.5f,0.46f, 0.68f,0.448f, 0.84f,0.455f});
+        float cx = 0.5f, cy = 0.72f, r = 0.13f;
+        float[] face = new float[54]; for (int i = 0; i < 27; i++) { double a = -1.4 + i * Math.PI * 2 / 25; face[2*i] = cx + (float) Math.cos(a) * r / 1.6f; face[2*i+1] = cy + (float) Math.sin(a) * r; }
+        notes.draw(id, 2, 1, face);
+        notes.draw(id, 0, 1, new float[] {cx - 0.03f, cy - 0.05f, cx - 0.03f, cy - 0.015f});
+        notes.draw(id, 0, 1, new float[] {cx + 0.03f, cy - 0.05f, cx + 0.03f, cy - 0.015f});
+        notes.draw(id, 0, 1, new float[] {cx - 0.045f, cy + 0.03f, cx - 0.02f, cy + 0.065f, cx + 0.02f, cy + 0.065f, cx + 0.045f, cy + 0.03f});
+    }
     static void shot(String out, int w, int h, float d, String side, String theme, String bg, boolean skinDark, int mode) throws Exception {
         Notes notes = new Notes(null);
         Fake s = new Fake(w, h, d);
@@ -27,7 +58,8 @@ public class Preview {
         if (mode >= 4 && mode <= 6) c.clock = 0;
         c.onFrame(s, 0);
         String id = notes.ids().get(0);
-        if (mode != 3) {
+        if (mode == 9) note(notes, id);
+        else if (mode != 3) {
             notes.draw(id, 0, 1, new float[] {.3f,.75f,.3f,.45f,.5f,.45f,.5f,.75f});
             notes.draw(id, 0, 1, new float[] {.27f,.47f,.4f,.3f,.53f,.47f});
             notes.draw(id, 1, 1, new float[] {.37f,.75f,.37f,.62f,.43f,.62f,.43f,.75f});
@@ -69,6 +101,7 @@ public class Preview {
         shot(o + "/wide.png", 1280, 400, 2f, "auto", "auto", "", false, 1);
         shot(o + "/tall.png", 560, 928, 2f, "auto", "auto", "", false, 1);
         shot(o + "/tall-left.png", 560, 928, 2f, "left", "auto", "", false, 1);
+        shot(o + "/note-dark.png", 1280, 800, 2f, "left", "auto", "", true, 9);
         shot(o + "/peek.png", 360, 240, 2f, "left", "auto", "", false, 4);
         shot(o + "/peek-replay.png", 360, 240, 2f, "left", "auto", "", false, 5);
         shot(o + "/peek-dark.png", 360, 240, 2f, "left", "auto", "", true, 6);
