@@ -30,7 +30,7 @@ Each of these can be its own note. The arrows flip between them, so a shopping l
 - **Any size.** Make the card as large or as small as you like. A note keeps its shape on every card
 - **Notes stay on the tablet.** Nothing leaves the kiosk
 
-<p align="center"><img src="docs/board-dark.png" alt="The same drawing on a dark dashboard, with the tools down the left side and the note switcher in the bottom corner. The black lines have turned white" width="640"></p>
+<p align="center"><img src="docs/board-dark.png" alt="A note on a dark dashboard: Back at 6 handwritten in white and underlined in red, with a smiley underneath. The tools run down the left side and the note switcher sits in the bottom corner" width="640"></p>
 
 The first pen is the ink color: black on a light canvas and white on a dark one. A note written in it stays readable when the dashboard changes from day to night.
 

@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-README = {'light-auto.png': 'board-light.png', 'dark-left.png': 'board-dark.png', 'peek.png': 'peek.png', 'locked.png': 'board-locked.png', 'small.png': 'board-small.png'}
+README = {'light-auto.png': 'board-light.png', 'note-dark.png': 'board-dark.png', 'peek.png': 'peek.png', 'locked.png': 'board-locked.png', 'small.png': 'board-small.png'}
 java_home = os.environ.get('JAVA_HOME')
 def tool(name):
     return str(Path(java_home) / 'bin' / name) if java_home else name
