@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "doodle-board",
+  "name": "Doodle Board",
+  "version": "0.1.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.18",
+  "entryClass": "io.github.jquatier.doodleboard.DoodleBoard",
+  "description": "A whiteboard card for native dashboards. Draw notes and doodles with a finger in six colors and three line widths, keep several notes and flip between them. The tools float on any side of the card, and the canvas follows a light or dark dashboard or takes a color of your own. A second, small card shows the latest doodle and draws a new one again until it is seen, and opens the board in a popup. Notes are kept on the kiosk.",
+  "author": "jquatier",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "capabilities": [
+    "dashboard.card"
+  ],
+  "settings": [],
+  "commands": [],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "board",
+        "name": "Doodle Board",
+        "description": "A canvas to draw notes on with a finger.",
+        "icon": "mdi:draw",
+        "group": "information",
+        "template": "cards/board.json",
+        "size": {
+          "columns": 12,
+          "rows": 6
+        },
+        "settings": [
+          {
+            "key": "toolbar",
+            "type": "select",
+            "name": "Toolbar side",
+            "default": "left",
+            "options": [
+              {
+                "value": "left",
+                "label": "Left"
+              },
+              {
+                "value": "right",
+                "label": "Right"
+              },
+              {
+                "value": "top",
+                "label": "Top"
+              },
+              {
+                "value": "bottom",
+                "label": "Bottom"
+              }
+            ]
+          },
+          {
+            "key": "theme",
+            "type": "select",
+            "name": "Light or dark",
+            "default": "auto",
+            "options": [
+              {
+                "value": "auto",
+                "label": "Follow the dashboard"
+              },
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          },
+          {
+            "key": "background",
+            "type": "color",
+            "name": "Background color"
+          },
+          {
+            "key": "single",
+            "type": "switch",
+            "name": "One note only",
+            "default": false
+          },
+          {
+            "key": "locked",
+            "type": "switch",
+            "name": "Lock: show notes, no drawing",
+            "default": false
+          }
+        ]
+      },
+      {
+        "key": "peek",
+        "name": "Doodle Board Peek",
+        "description": "A small look at the latest doodle. A new one draws itself again until the board is opened. A tap opens the board.",
+        "icon": "mdi:draw",
+        "group": "information",
+        "template": "cards/peek.json",
+        "popup": {
+          "template": "cards/board-popup.json",
+          "name": "Doodle Board",
+          "icon": "mdi:draw"
+        },
+        "size": {
+          "columns": 3,
+          "rows": 2
+        },
+        "settings": [
+          {
+            "key": "replay",
+            "type": "select",
+            "name": "Replay a new doodle",
+            "default": "30",
+            "options": [
+              {
+                "value": "10",
+                "label": "Every 10 seconds"
+              },
+              {
+                "value": "30",
+                "label": "Every 30 seconds"
+              },
+              {
+                "value": "60",
+                "label": "Every minute"
+              },
+              {
+                "value": "300",
+                "label": "Every 5 minutes"
+              },
+              {
+                "value": "once",
+                "label": "Once"
+              },
+              {
+                "value": "off",
+                "label": "Never"
+              }
+            ]
+          },
+          {
+            "key": "last_drawn",
+            "type": "select",
+            "name": "Show when it was last drawn on",
+            "default": "relative",
+            "options": [
+              {
+                "value": "off",
+                "label": "Off"
+              },
+              {
+                "value": "time",
+                "label": "Time or date"
+              },
+              {
+                "value": "relative",
+                "label": "How long ago (10m, 3h)"
+              }
+            ]
+          },
+          {
+            "key": "toolbar",
+            "type": "select",
+            "name": "Toolbar side (in the popup)",
+            "default": "left",
+            "options": [
+              {
+                "value": "left",
+                "label": "Left"
+              },
+              {
+                "value": "right",
+                "label": "Right"
+              },
+              {
+                "value": "top",
+                "label": "Top"
+              },
+              {
+                "value": "bottom",
+                "label": "Bottom"
+              }
+            ]
+          },
+          {
+            "key": "theme",
+            "type": "select",
+            "name": "Light or dark",
+            "default": "auto",
+            "options": [
+              {
+                "value": "auto",
+                "label": "Follow the dashboard"
+              },
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          },
+          {
+            "key": "background",
+            "type": "color",
+            "name": "Background color"
+          },
+          {
+            "key": "popup_height",
+            "type": "number",
+            "name": "Popup height",
+            "min": 200,
+            "max": 1200,
+            "step": 20,
+            "default": 440
+          },
+          {
+            "key": "single",
+            "type": "switch",
+            "name": "One note only",
+            "default": false
+          },
+          {
+            "key": "locked",
+            "type": "switch",
+            "name": "Lock: show notes, no drawing",
+            "default": false
+          }
+        ]
+      }
+    ]
+  }
+}

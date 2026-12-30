@@ -1,0 +1,38 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "texture",
+      "renderer": "board",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "args": {
+        "side": "=config.toolbar ?? 'left'",
+        "theme": "=config.theme ?? 'auto'",
+        "background": "=config.background ?? ''",
+        "dark": "=skin.dark",
+        "mode": "peek",
+        "replay": "=config.replay ?? '30'"
+      }
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 10,
+        "bottom": 8
+      },
+      "visible": "=(config.last_drawn ?? 'relative') != 'off' && len(data.doodle.updated ?? '') > 0",
+      "child": {
+        "type": "text",
+        "text": "=(config.last_drawn ?? 'relative') == 'relative' ? data.doodle.ago : data.doodle.updated",
+        "size": "=size.state",
+        "color": "skin.muted",
+        "max_lines": 1
+      }
+    }
+  ]
+}

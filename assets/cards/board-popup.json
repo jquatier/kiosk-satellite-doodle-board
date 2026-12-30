@@ -1,0 +1,15 @@
+{
+  "type": "texture",
+  "renderer": "board",
+  "touch": true,
+  "height": "=config.popup_height ?? 440",
+  "args": {
+    "side": "=config.toolbar ?? 'left'",
+    "theme": "=config.theme ?? 'auto'",
+    "background": "=config.background ?? ''",
+    "dark": "=skin.dark",
+    "popup": true,
+    "single": "=config.single ?? false",
+    "locked": "=config.locked ?? false"
+  }
+}

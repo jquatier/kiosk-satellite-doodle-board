@@ -1,0 +1,13 @@
+{
+  "type": "texture",
+  "renderer": "board",
+  "touch": true,
+  "args": {
+    "side": "=config.toolbar ?? 'left'",
+    "theme": "=config.theme ?? 'auto'",
+    "background": "=config.background ?? ''",
+    "dark": "=skin.dark",
+    "single": "=config.single ?? false",
+    "locked": "=config.locked ?? false"
+  }
+}
