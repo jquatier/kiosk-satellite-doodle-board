@@ -2,8 +2,8 @@
 """Draw the cards on this computer, without a kiosk, and write the README's pictures to docs/.
 
 The card is drawn by its own code, BoardCard, onto a stand-in for Android's drawing classes under tools/preview.
-It needs a JDK and nothing else. Fonts and shadows differ a little from a kiosk's, and what the peek's template
-writes over it, the time it was last drawn on, is not in these pictures.
+It needs a JDK and nothing else. Fonts and shadows differ a little from a kiosk's. What the peek's template
+writes over it, how long ago it was drawn on, is added by the preview where the template puts it.
 
     python3 tools/preview.py            # the README's pictures, into docs/
     python3 tools/preview.py out/       # every picture, into out/

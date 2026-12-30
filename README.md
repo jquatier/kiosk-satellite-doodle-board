@@ -44,7 +44,7 @@ The board itself. Put it on a dashboard at whatever size suits the wall. On a sm
 
 A small card for a dashboard where the board has no room. It shows the note last drawn on, and a tap opens the full board in a popup.
 
-<p align="center"><img src="docs/peek.png" alt="The Doodle Board Peek card: a small version of the house drawing with no tools" width="240"></p>
+<p align="center"><img src="docs/peek.png" alt="The Doodle Board Peek card: a small version of the house drawing with no tools, and 10m in the corner for when it was last drawn on" width="240"></p>
 
 When someone has drawn something new, the peek **draws it again, line by line**, the way it was drawn. It repeats every so often until somebody opens the board, which is how the rest of the house finds out there is something to look at. It can also say how long ago the note was drawn on, such as `10m` or `3h`.
 

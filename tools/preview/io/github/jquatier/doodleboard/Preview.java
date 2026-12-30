@@ -44,6 +44,15 @@ public class Preview {
         }
         if (mode == 4 || mode == 6) c.clock = 20_000_000_000L; if (mode == 5) c.clock = 700_000_000L;
         c.onFrame(s, 0);
+        if (mode >= 4 && mode <= 6) {
+            // What the peek's template writes over the texture: how long ago, in the dashboard's small muted text.
+            java.awt.Graphics2D g = s.b.image.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setFont(new java.awt.Font("Helvetica Neue", java.awt.Font.PLAIN, 1).deriveFont(12.5f * d));
+            g.setColor(skinDark ? new java.awt.Color(0x9A, 0x9A, 0xA6) : new java.awt.Color(0x70, 0x70, 0x7C));
+            g.drawString("10m", 10 * d, h - 8 * d - g.getFontMetrics().getDescent());
+            g.dispose();
+        }
         javax.imageio.ImageIO.write(s.b.image, "png", new File(out));
         System.out.println(out + " strokes=" + notes.strokes(id).size() + " notes=" + notes.ids().size());
     }
