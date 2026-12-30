@@ -30,24 +30,29 @@ public class Preview {
         };
         int[] text = {0, 1, 2, 3, -1, 1, 4, -1, 5};
         float[] wide = {0.7f, 0.8f, 0.7f, 0.7f, 0.7f, 0.75f};
-        float tall = 0.15f, unit = tall / 1.6f, x = 0.15f, base = 0.4f;
+        // A finger is not a ruler: each letter has its own size, lean and height, and every point wanders a little.
+        Random hand = new Random(11);
+        float tall = 0.15f, x = 0.15f, base = 0.4f;
         for (int n = 0; n < text.length; n++) {
-            if (text[n] < 0) { x += 0.05f; continue; }
-            float lift = (n % 3 - 1) * 0.008f;   // no two letters sit quite level
+            if (text[n] < 0) { x += 0.045f + hand.nextFloat() * 0.02f; continue; }
+            float size = tall * (0.86f + hand.nextFloat() * 0.3f), unit = size / 1.6f;
+            float lift = (hand.nextFloat() - 0.5f) * 0.035f + n * 0.004f, lean = 0.004f + hand.nextFloat() * 0.03f;
             for (float[] line : letters[text[n]]) {
                 float[] p = new float[line.length];
-                for (int i = 0; i < line.length; i += 2) { p[i] = x + line[i] * unit + (1 - line[i + 1]) * 0.012f; p[i + 1] = base - tall + line[i + 1] * tall + lift; }
+                for (int i = 0; i < line.length; i += 2) {
+                    p[i] = x + line[i] * unit + (1 - line[i + 1]) * lean + (hand.nextFloat() - 0.5f) * 0.007f;
+                    p[i + 1] = base - size + line[i + 1] * size + lift + (hand.nextFloat() - 0.5f) * 0.012f;
+                }
                 notes.draw(id, 0, 1, p);
             }
-            x += wide[text[n]] * unit + 0.024f;
+            x += wide[text[n]] * unit + 0.016f + hand.nextFloat() * 0.016f;
         }
-        notes.draw(id, 1, 0, new float[] {0.16f,0.46f, 0.33f,0.447f, 0.5f,0.46f, 0.68f,0.448f, 0.84f,0.455f});
-        float cx = 0.5f, cy = 0.72f, r = 0.13f;
-        float[] face = new float[54]; for (int i = 0; i < 27; i++) { double a = -1.4 + i * Math.PI * 2 / 25; face[2*i] = cx + (float) Math.cos(a) * r / 1.6f; face[2*i+1] = cy + (float) Math.sin(a) * r; }
-        notes.draw(id, 2, 1, face);
-        notes.draw(id, 0, 1, new float[] {cx - 0.03f, cy - 0.05f, cx - 0.03f, cy - 0.015f});
-        notes.draw(id, 0, 1, new float[] {cx + 0.03f, cy - 0.05f, cx + 0.03f, cy - 0.015f});
-        notes.draw(id, 0, 1, new float[] {cx - 0.045f, cy + 0.03f, cx - 0.02f, cy + 0.065f, cx + 0.02f, cy + 0.065f, cx + 0.045f, cy + 0.03f});
+        notes.draw(id, 1, 0, new float[] {0.17f,0.475f, 0.3f,0.452f, 0.44f,0.47f, 0.58f,0.455f, 0.7f,0.474f, 0.83f,0.462f});
+        // A smiley with no outline, a little lopsided.
+        float cx = 0.52f, cy = 0.7f;
+        notes.draw(id, 0, 1, new float[] {cx - 0.036f, cy - 0.062f, cx - 0.033f, cy - 0.012f});
+        notes.draw(id, 0, 1, new float[] {cx + 0.03f, cy - 0.07f, cx + 0.036f, cy - 0.026f});
+        notes.draw(id, 0, 1, new float[] {cx - 0.075f, cy + 0.03f, cx - 0.045f, cy + 0.085f, cx - 0.004f, cy + 0.098f, cx + 0.04f, cy + 0.072f, cx + 0.07f, cy + 0.012f});
     }
     static void shot(String out, int w, int h, float d, String side, String theme, String bg, boolean skinDark, int mode) throws Exception {
         Notes notes = new Notes(null);
